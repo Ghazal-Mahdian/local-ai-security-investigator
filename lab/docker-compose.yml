@@ -1,0 +1,39 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: lab-web
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.10
+
+  ssh:
+    image: lscr.io/linuxserver/openssh-server:latest
+    container_name: lab-ssh
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - USER_NAME=labuser
+      - USER_PASSWORD=LabPass2026
+      - PASSWORD_ACCESS=true
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.20
+
+  workstation:
+    build: .
+    container_name: lab-workstation
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ../data/samples:/captures
+    networks:
+      labnet:
+        ipv4_address: 172.28.0.100
+
+networks:
+  labnet:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
