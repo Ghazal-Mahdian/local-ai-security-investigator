@@ -3,3 +3,4 @@ suricata-lib/
 __pycache__/
 data/output/
 .vscode/
+*~
