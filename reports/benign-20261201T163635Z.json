@@ -1,0 +1,241 @@
+{
+  "run_id": "benign-20261201T163635Z",
+  "generated_at": "2026-12-01T16:36:35.481876+00:00",
+  "data_source": {
+    "file": "data/samples/benign.pcap",
+    "sha256": "c4c323ed68fe35a78c642cc56bf1fb81c4d33b802ed42d98dd97fe2e2bb78e12",
+    "bytes": 143885
+  },
+  "meta": {
+    "dataset": "benign",
+    "baseline": "baseline",
+    "baseline_windows": 41,
+    "rule_and_suricata_findings": 1,
+    "ml_findings": 2
+  },
+  "model": "llama3.1:8b",
+  "investigations": [
+    {
+      "investigation_id": "INV-001",
+      "dataset": "benign",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.10",
+      "start": "2026-11-26T06:27:50+00:00",
+      "end": "2026-11-26T06:29:03.039033+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-26T06:27:50+00:00",
+          "end": "2026-11-26T06:28:00+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.107",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1074,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "n_conns: 1.00 vs normal 3.00 (-1.8 sd)",
+              "mean_orig_bytes: 75.00 vs normal 75.00 (-0.2 sd)",
+              "mean_duration: 0.00 vs normal 0.00 (-0.2 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 75.0,
+              "mean_resp_bytes": 1135.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L1",
+              "ts": "2026-11-26T06:27:57.735304117+00:00",
+              "uid": "CFS4WYxDHNP4EsrPi",
+              "community_id": "1:1WhDiLoNrMbBkt65DPLlsTsg0Cs="
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "M-001"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-26T06:29:03.039033+00:00",
+          "end": "2026-11-26T06:29:03.039033+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L13",
+              "ts": "2026-11-26T06:29:03.039033+00:00",
+              "uid": null,
+              "community_id": "1:yLIon1yn1fqHf0mtAYwc6fwBekA=",
+              "linked_zeek_uid": "Cou5fDdzpTDc48jgj",
+              "linked_zeek_conn": "zeek:conn.log#L22",
+              "linked_zeek_http": "zeek:http.log#L22"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-001"
+        }
+      ],
+      "finding_ids": [
+        "M-001",
+        "F-001"
+      ],
+      "event_types": [
+        "anomaly",
+        "signature_alert"
+      ],
+      "detectors": [
+        "ml:isolation_forest",
+        "suricata"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-26T06:26:50+00:00",
+          "2026-11-26T06:30:03.039033+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 45,
+          "conn_states": {
+            "SF": 45
+          },
+          "distinct_dst_ports": 1,
+          "top_dst_ports": {
+            "80": 45
+          },
+          "bytes_sent": 3375,
+          "bytes_received": 51075
+        },
+        "http_requests": [
+          {
+            "method": "GET",
+            "uri": "/",
+            "status": 200,
+            "user_agent": "curl/7.88.1",
+            "count": 45,
+            "first_seen": "2026-11-26T06:27:57.735450029+00:00",
+            "evidence": "zeek:http.log#L1"
+          }
+        ]
+      },
+      "severity": "low",
+      "severity_score": 2,
+      "severity_reasons": [
+        "+0 strongest Suricata signature (ET INFO only = informational)",
+        "+1 ML anomaly detector flagged this traffic",
+        "+1 2 detector types agree (ml, suricata)"
+      ],
+      "llm": null
+    },
+    {
+      "investigation_id": "INV-002",
+      "dataset": "benign",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.20",
+      "start": "2026-11-26T23:58:40+00:00",
+      "end": "2026-11-26T23:58:50+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-26T23:58:40+00:00",
+          "end": "2026-11-26T23:58:50+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.294",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.2944,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "mean_duration: 17.32 vs normal 0.00 (+5.5 sd)",
+              "mean_orig_bytes: 3437.00 vs normal 75.00 (+3.9 sd)",
+              "mean_resp_bytes: 3854.00 vs normal 1135.00 (+3.1 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 17.32,
+              "mean_orig_bytes": 3437.0,
+              "mean_resp_bytes": 3854.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L61",
+              "ts": "2026-11-26T23:58:42.761671066+00:00",
+              "uid": "CBVtLz33GjjOdAr8tj",
+              "community_id": "1:VIdPWhpN18sXiLlDFl5ot096kvM="
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "M-002"
+        }
+      ],
+      "finding_ids": [
+        "M-002"
+      ],
+      "event_types": [
+        "anomaly"
+      ],
+      "detectors": [
+        "ml:isolation_forest"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-26T23:57:40+00:00",
+          "2026-11-26T23:59:50+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 1,
+          "conn_states": {
+            "SF": 1
+          },
+          "distinct_dst_ports": 1,
+          "top_dst_ports": {
+            "2222": 1
+          },
+          "bytes_sent": 3437,
+          "bytes_received": 3854
+        },
+        "ssh_sessions": [
+          {
+            "ts": "2026-11-26T23:58:42.814497948+00:00",
+            "auth_success": true,
+            "auth_attempts": 2,
+            "client": "SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10",
+            "evidence": "zeek:ssh.log#L1"
+          }
+        ]
+      },
+      "severity": "low",
+      "severity_score": 1,
+      "severity_reasons": [
+        "+1 ML anomaly detector flagged this traffic"
+      ],
+      "llm": null
+    }
+  ]
+}

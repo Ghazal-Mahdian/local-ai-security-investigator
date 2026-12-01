@@ -26,3 +26,7 @@ ML_WINDOW_SEC = 10
 
 # --- Correlation ---
 CORR_GAP_SEC = 120   # findings closer than this (same src -> dst) are grouped
+
+# --- Reporting ---
+SEVERITY_ORDER = ["informational", "low", "medium", "high", "critical"]
+LLM_MIN_SEVERITY = "high"   # only investigations at or above this go to the LLM
