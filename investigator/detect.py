@@ -48,6 +48,7 @@ def detect_port_scans(conn: pd.DataFrame) -> list:
             continue
         duration = (s["ts"].max() - s["ts"].min()).total_seconds()
         open_ports = sorted(int(p) for p in s.loc[s["conn_state"] == "RSTO", "dst_port"].unique())
+        open_rows = s[s["conn_state"] == "RSTO"]
         first = s.iloc[0]
         findings.append({
             "detector": "rule:port_scan",
@@ -63,6 +64,8 @@ def detect_port_scans(conn: pd.DataFrame) -> list:
                 "failed_connections": int(len(s)),
                 "duration_sec": round(duration, 2),
                 "open_ports_seen": open_ports,
+                "open_port_evidence": {str(int(r["dst_port"])): f"zeek:{r['_source_file']}#L{int(r['_line'])}"
+                                       for _, r in open_rows.iterrows()},
                 "conn_states": {k: int(v) for k, v in s["conn_state"].value_counts().items()},
             },
             "evidence": [_ev(r, "zeek") for _, r in s.head(MAX_EVIDENCE).iterrows()],
