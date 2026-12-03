@@ -1,0 +1,1909 @@
+{
+  "run_id": "suspicious-20261203T155418Z",
+  "generated_at": "2026-12-03T15:54:18.898803+00:00",
+  "data_source": {
+    "file": "data/samples/suspicious.pcap",
+    "sha256": "58d6ab4f68ece73ef7920c2eba8d7d78dd267a62877777edd7e40fa3eb08b92b",
+    "bytes": 1201648
+  },
+  "meta": {
+    "dataset": "suspicious",
+    "baseline": "baseline",
+    "baseline_windows": 41,
+    "rule_and_suricata_findings": 17,
+    "ml_findings": 11
+  },
+  "model": "llama3.1:8b",
+  "investigations": [
+    {
+      "investigation_id": "INV-001",
+      "dataset": "suspicious",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.10",
+      "start": "2026-11-27T00:12:30+00:00",
+      "end": "2026-11-27T00:17:12.859575+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:12:30+00:00",
+          "end": "2026-11-27T00:12:40+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.169",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1687,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "n_conns: 1.00 vs normal 3.00 (-1.8 sd)",
+              "mean_orig_bytes: 75.00 vs normal 75.00 (-0.2 sd)",
+              "mean_resp_bytes: 1135.00 vs normal 1135.00 (-0.2 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 0.01,
+              "mean_orig_bytes": 75.0,
+              "mean_resp_bytes": 1135.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L1",
+              "ts": "2026-11-27T00:12:39.039870977+00:00",
+              "uid": "CrTssm14eZUfoynVRg",
+              "community_id": "1:/NOC4dNlv6bjgjGx1gNKXh0udAI="
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "M-001"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:12:55.180326+00:00",
+          "end": "2026-11-27T00:12:55.180326+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L19",
+              "ts": "2026-11-27T00:12:55.180326+00:00",
+              "uid": null,
+              "community_id": "1:m0feFGKaPIeumYVAZbuxQGQPG60=",
+              "linked_zeek_uid": "C2fWMr3vfmsuiAV4Xh",
+              "linked_zeek_conn": "zeek:conn.log#L10",
+              "linked_zeek_http": "zeek:http.log#L10"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-001"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:14:08.739591+00:00",
+          "end": "2026-11-27T00:14:08.739591+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L85",
+              "ts": "2026-11-27T00:14:08.739591+00:00",
+              "uid": null,
+              "community_id": "1:o6rEdNBs7c+gPyGfegltb61vbaY=",
+              "linked_zeek_uid": "C0b1r62XyfU8Vh7uN2",
+              "linked_zeek_conn": "zeek:conn.log#L38",
+              "linked_zeek_http": "zeek:http.log#L38"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-002"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:14:30+00:00",
+          "end": "2026-11-27T00:14:40+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.076",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.0757,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "distinct_dst_ports: 3000.00 vs normal 1.00 (+73.1 sd)",
+              "mean_resp_bytes: 1.51 vs normal 1135.00 (-16.4 sd)",
+              "n_conns: 3004.00 vs normal 3.00 (+14.4 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 3004.0,
+              "distinct_dst_ports": 3000.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.1,
+              "mean_resp_bytes": 1.51
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L50",
+              "ts": "2026-11-27T00:14:30.061914921+00:00",
+              "uid": "CBNwHD4CD0Sd8AgI3l",
+              "community_id": "1:fWJ1LfQuuXLEe12l+jEMP7L2mwY="
+            },
+            {
+              "id": "zeek:conn.log#L52",
+              "ts": "2026-11-27T00:14:30.061988115+00:00",
+              "uid": "CT4xkh33lKGI0XP1pj",
+              "community_id": "1:RxFUl9WlLIUSvebkU/7zwykSZNY="
+            },
+            {
+              "id": "zeek:conn.log#L54",
+              "ts": "2026-11-27T00:14:30.062040091+00:00",
+              "uid": "Cof01G3VnPTyZyzNCe",
+              "community_id": "1:v6Vsy65Ij0Nkf/h1i8yv2P0U1rQ="
+            },
+            {
+              "id": "zeek:conn.log#L56",
+              "ts": "2026-11-27T00:14:30.062091112+00:00",
+              "uid": "CvXv4Z1x76PiX4W84c",
+              "community_id": "1:Whgd42UBECY9EQGul5M45zzgq+Q="
+            },
+            {
+              "id": "zeek:conn.log#L58",
+              "ts": "2026-11-27T00:14:30.062340021+00:00",
+              "uid": "CUQNRX2ha166ys8ePg",
+              "community_id": "1:cKFKp++6IRBAzUJNkfT67OCXXh4="
+            },
+            {
+              "id": "zeek:conn.log#L60",
+              "ts": "2026-11-27T00:14:30.062455893+00:00",
+              "uid": "CpNE6p1iPfScRoPqJf",
+              "community_id": "1:qKveYRIsW/gBdEP8hsMj33lM9RQ="
+            },
+            {
+              "id": "zeek:conn.log#L62",
+              "ts": "2026-11-27T00:14:30.062504053+00:00",
+              "uid": "CjN4sg29UFaBmgKFll",
+              "community_id": "1:QZ18dfRVM8dbp+bEsHZwtcFL4R4="
+            },
+            {
+              "id": "zeek:conn.log#L64",
+              "ts": "2026-11-27T00:14:30.062553883+00:00",
+              "uid": "CVRQoUx662ywpikgj",
+              "community_id": "1:GrmRW2NxkuoKV/uLhsBFDl7dxtI="
+            },
+            {
+              "id": "zeek:conn.log#L66",
+              "ts": "2026-11-27T00:14:30.062601089+00:00",
+              "uid": "ClelSs0ZLPI0RP0Vl",
+              "community_id": "1:MnGtpacsqZ4NEvHuxZnTaFTnzDs="
+            },
+            {
+              "id": "zeek:conn.log#L68",
+              "ts": "2026-11-27T00:14:30.062650919+00:00",
+              "uid": "Chywe54TERXpigT0gc",
+              "community_id": "1:Mg/Zpub2vSlrn7n5E/E+tcweBOE="
+            }
+          ],
+          "total_evidence": 3004,
+          "finding_id": "M-002"
+        },
+        {
+          "detector": "rule:port_scan",
+          "event_type": "port_scan",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:14:30.061914921+00:00",
+          "end": "2026-11-27T00:14:30.136477947+00:00",
+          "summary": "3000 distinct ports probed in 0.1s; open ports seen: [80]",
+          "metrics": {
+            "rule": "distinct_ports >= 20, gaps <= 60s",
+            "distinct_ports": 3000,
+            "failed_connections": 3000,
+            "duration_sec": 0.07,
+            "open_ports_seen": [
+              80
+            ],
+            "open_port_evidence": {
+              "80": "zeek:conn.log#L72"
+            },
+            "conn_states": {
+              "REJ": 2999,
+              "RSTO": 1
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L50",
+              "ts": "2026-11-27T00:14:30.061914921+00:00",
+              "uid": "CBNwHD4CD0Sd8AgI3l",
+              "community_id": "1:fWJ1LfQuuXLEe12l+jEMP7L2mwY="
+            },
+            {
+              "id": "zeek:conn.log#L52",
+              "ts": "2026-11-27T00:14:30.061988115+00:00",
+              "uid": "CT4xkh33lKGI0XP1pj",
+              "community_id": "1:RxFUl9WlLIUSvebkU/7zwykSZNY="
+            },
+            {
+              "id": "zeek:conn.log#L54",
+              "ts": "2026-11-27T00:14:30.062040091+00:00",
+              "uid": "Cof01G3VnPTyZyzNCe",
+              "community_id": "1:v6Vsy65Ij0Nkf/h1i8yv2P0U1rQ="
+            },
+            {
+              "id": "zeek:conn.log#L56",
+              "ts": "2026-11-27T00:14:30.062091112+00:00",
+              "uid": "CvXv4Z1x76PiX4W84c",
+              "community_id": "1:Whgd42UBECY9EQGul5M45zzgq+Q="
+            },
+            {
+              "id": "zeek:conn.log#L58",
+              "ts": "2026-11-27T00:14:30.062340021+00:00",
+              "uid": "CUQNRX2ha166ys8ePg",
+              "community_id": "1:cKFKp++6IRBAzUJNkfT67OCXXh4="
+            },
+            {
+              "id": "zeek:conn.log#L60",
+              "ts": "2026-11-27T00:14:30.062455893+00:00",
+              "uid": "CpNE6p1iPfScRoPqJf",
+              "community_id": "1:qKveYRIsW/gBdEP8hsMj33lM9RQ="
+            },
+            {
+              "id": "zeek:conn.log#L62",
+              "ts": "2026-11-27T00:14:30.062504053+00:00",
+              "uid": "CjN4sg29UFaBmgKFll",
+              "community_id": "1:QZ18dfRVM8dbp+bEsHZwtcFL4R4="
+            },
+            {
+              "id": "zeek:conn.log#L64",
+              "ts": "2026-11-27T00:14:30.062553883+00:00",
+              "uid": "CVRQoUx662ywpikgj",
+              "community_id": "1:GrmRW2NxkuoKV/uLhsBFDl7dxtI="
+            },
+            {
+              "id": "zeek:conn.log#L66",
+              "ts": "2026-11-27T00:14:30.062601089+00:00",
+              "uid": "ClelSs0ZLPI0RP0Vl",
+              "community_id": "1:MnGtpacsqZ4NEvHuxZnTaFTnzDs="
+            },
+            {
+              "id": "zeek:conn.log#L68",
+              "ts": "2026-11-27T00:14:30.062650919+00:00",
+              "uid": "Chywe54TERXpigT0gc",
+              "community_id": "1:Mg/Zpub2vSlrn7n5E/E+tcweBOE="
+            }
+          ],
+          "total_evidence": 3000,
+          "finding_id": "F-004"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:14:30.095166+00:00",
+          "end": "2026-11-27T00:14:30.095166+00:00",
+          "summary": "ET SCAN Suspicious inbound to MSSQL port 1433",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Suspicious inbound to MSSQL port 1433"
+            ],
+            "signature_ids": [
+              2010935
+            ],
+            "categories": [
+              "Potentially Bad Traffic"
+            ],
+            "sig_severity": 2,
+            "dst_port": 1433
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L121",
+              "ts": "2026-11-27T00:14:30.095166+00:00",
+              "uid": null,
+              "community_id": "1:UAdXL54kg7Qej7HNwhfeEI35HcY=",
+              "linked_zeek_uid": "CTIgEY2bnlZRoxUcGi",
+              "linked_zeek_conn": "zeek:conn.log#L1594"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-006"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:14:30.113629+00:00",
+          "end": "2026-11-27T00:14:30.113629+00:00",
+          "summary": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Suspicious inbound to Oracle SQL port 1521"
+            ],
+            "signature_ids": [
+              2010936
+            ],
+            "categories": [
+              "Potentially Bad Traffic"
+            ],
+            "sig_severity": 2,
+            "dst_port": 1521
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L123",
+              "ts": "2026-11-27T00:14:30.113629+00:00",
+              "uid": null,
+              "community_id": "1:LiYJjTise96ys4SUu480eQVgvmE=",
+              "linked_zeek_uid": "Cf7R7V35MdJKfgRb92",
+              "linked_zeek_conn": "zeek:conn.log#L3634"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-008"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:15:10.082370+00:00",
+          "end": "2026-11-27T00:15:10.082370+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L164",
+              "ts": "2026-11-27T00:15:10.082370+00:00",
+              "uid": null,
+              "community_id": "1:05cQvrW3DwNFT4mcObduWUAjR4Y=",
+              "linked_zeek_uid": "CEGNn315RWBwzxhQ5a",
+              "linked_zeek_conn": "zeek:conn.log#L6062",
+              "linked_zeek_http": "zeek:http.log#L62"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-009"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:16:09.366004+00:00",
+          "end": "2026-11-27T00:16:09.366004+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L565",
+              "ts": "2026-11-27T00:16:09.366004+00:00",
+              "uid": null,
+              "community_id": "1:nGrKEes3HmkolN5Pr3cMUdO59ko=",
+              "linked_zeek_uid": "C0OAFY2RpXLkYzDjmd",
+              "linked_zeek_conn": "zeek:conn.log#L6083",
+              "linked_zeek_http": "zeek:http.log#L83"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-011"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:17:12.859575+00:00",
+          "end": "2026-11-27T00:17:12.859575+00:00",
+          "summary": "ET INFO POSSIBLE Web Crawl using Curl",
+          "metrics": {
+            "signatures": [
+              "ET INFO POSSIBLE Web Crawl using Curl"
+            ],
+            "signature_ids": [
+              2002825
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L1745",
+              "ts": "2026-11-27T00:17:12.859575+00:00",
+              "uid": null,
+              "community_id": "1:gb+hYTns+YzzrEre7PzvIj8o6ZM=",
+              "linked_zeek_uid": "C7rMANDs4IvetOaxh",
+              "linked_zeek_conn": "zeek:conn.log#L6115",
+              "linked_zeek_http": "zeek:http.log#L106"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-012"
+        }
+      ],
+      "finding_ids": [
+        "M-001",
+        "F-001",
+        "F-002",
+        "M-002",
+        "F-004",
+        "F-006",
+        "F-008",
+        "F-009",
+        "F-011",
+        "F-012"
+      ],
+      "event_types": [
+        "anomaly",
+        "port_scan",
+        "signature_alert"
+      ],
+      "detectors": [
+        "ml:isolation_forest",
+        "rule:port_scan",
+        "suricata"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-27T00:11:30+00:00",
+          "2026-11-27T00:18:12.859575+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 3120,
+          "conn_states": {
+            "REJ": 2999,
+            "SF": 120,
+            "RSTO": 1
+          },
+          "distinct_dst_ports": 3000,
+          "top_dst_ports": {
+            "80": 121,
+            "1720": 1,
+            "139": 1,
+            "135": 1,
+            "445": 1
+          },
+          "bytes_sent": 9000,
+          "bytes_received": 136200
+        },
+        "http_requests": [
+          {
+            "method": "GET",
+            "uri": "/",
+            "status": 200,
+            "user_agent": "curl/7.88.1",
+            "count": 120,
+            "first_seen": "2026-11-27T00:12:39.040940046+00:00",
+            "evidence": "zeek:http.log#L1"
+          }
+        ]
+      },
+      "severity": "medium",
+      "severity_score": 5,
+      "severity_reasons": [
+        "+1 port scan rule fired (reconnaissance)",
+        "+2 strongest Suricata signature",
+        "+1 ML anomaly detector flagged this traffic",
+        "+1 3 detector types agree (ml, rule, suricata)"
+      ],
+      "llm": null
+    },
+    {
+      "investigation_id": "INV-002",
+      "dataset": "suspicious",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.20",
+      "start": "2026-11-27T00:14:30+00:00",
+      "end": "2026-11-27T00:16:50+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:14:30+00:00",
+          "end": "2026-11-27T00:14:40+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.076",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.0757,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "distinct_dst_ports: 3000.00 vs normal 1.00 (+73.1 sd)",
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "n_conns: 3000.00 vs normal 3.00 (+14.4 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 3000.0,
+              "distinct_dst_ports": 3000.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L49",
+              "ts": "2026-11-27T00:14:30.061592102+00:00",
+              "uid": "CoNIXYz4lR0iDAW86",
+              "community_id": "1:qJXNV9eJWj8kwqIK+j4SCx+m48g="
+            },
+            {
+              "id": "zeek:conn.log#L51",
+              "ts": "2026-11-27T00:14:30.061958075+00:00",
+              "uid": "CjLamE3YOscbwKVGS9",
+              "community_id": "1:RLiT6sOAL1OLOVgWrQvVgGK455k="
+            },
+            {
+              "id": "zeek:conn.log#L53",
+              "ts": "2026-11-27T00:14:30.062015057+00:00",
+              "uid": "ConWFAS8taggztGb4",
+              "community_id": "1:hQw7ANuDJuYs9jgOrAc8ZQHy37c="
+            },
+            {
+              "id": "zeek:conn.log#L55",
+              "ts": "2026-11-27T00:14:30.062066078+00:00",
+              "uid": "CeUPfG3WcNsIRYIzCe",
+              "community_id": "1:tb/WeihRzd754herpHNfulmcBGk="
+            },
+            {
+              "id": "zeek:conn.log#L57",
+              "ts": "2026-11-27T00:14:30.062201977+00:00",
+              "uid": "C9tYXwksQQnygq8jj",
+              "community_id": "1:pO9rQ35NyH52RR3a5iPRNSY8b64="
+            },
+            {
+              "id": "zeek:conn.log#L59",
+              "ts": "2026-11-27T00:14:30.062431097+00:00",
+              "uid": "CgsH8itlaIvN81Zkg",
+              "community_id": "1:wJBX8qdjrRrCuwuiTEo+hnuwnL4="
+            },
+            {
+              "id": "zeek:conn.log#L61",
+              "ts": "2026-11-27T00:14:30.062479973+00:00",
+              "uid": "CJaYl8IUoHYZaYgrg",
+              "community_id": "1:4ho+4IOO7LrhMZZR+yuao29/RI0="
+            },
+            {
+              "id": "zeek:conn.log#L63",
+              "ts": "2026-11-27T00:14:30.062530040+00:00",
+              "uid": "CCtzm74Ty5lJG1ZXZd",
+              "community_id": "1:KqFJ6w14kyZa+vXzTznxIy4coIs="
+            },
+            {
+              "id": "zeek:conn.log#L65",
+              "ts": "2026-11-27T00:14:30.062577009+00:00",
+              "uid": "CCu0AN3zpHWR2JyxK9",
+              "community_id": "1:fmaneg+GGukwLdFrBe5sjk8GkJw="
+            },
+            {
+              "id": "zeek:conn.log#L67",
+              "ts": "2026-11-27T00:14:30.062623978+00:00",
+              "uid": "COGYPz3NH4VkXrU7n5",
+              "community_id": "1:mjQ0i1SUJw5QX4Rfa5xshJzhfVg="
+            }
+          ],
+          "total_evidence": 3000,
+          "finding_id": "M-004"
+        },
+        {
+          "detector": "rule:port_scan",
+          "event_type": "port_scan",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:14:30.061592102+00:00",
+          "end": "2026-11-27T00:14:30.136471033+00:00",
+          "summary": "3000 distinct ports probed in 0.1s; open ports seen: [2222]",
+          "metrics": {
+            "rule": "distinct_ports >= 20, gaps <= 60s",
+            "distinct_ports": 3000,
+            "failed_connections": 3000,
+            "duration_sec": 0.07,
+            "open_ports_seen": [
+              2222
+            ],
+            "open_port_evidence": {
+              "2222": "zeek:conn.log#L1653"
+            },
+            "conn_states": {
+              "REJ": 2999,
+              "RSTO": 1
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L49",
+              "ts": "2026-11-27T00:14:30.061592102+00:00",
+              "uid": "CoNIXYz4lR0iDAW86",
+              "community_id": "1:qJXNV9eJWj8kwqIK+j4SCx+m48g="
+            },
+            {
+              "id": "zeek:conn.log#L51",
+              "ts": "2026-11-27T00:14:30.061958075+00:00",
+              "uid": "CjLamE3YOscbwKVGS9",
+              "community_id": "1:RLiT6sOAL1OLOVgWrQvVgGK455k="
+            },
+            {
+              "id": "zeek:conn.log#L53",
+              "ts": "2026-11-27T00:14:30.062015057+00:00",
+              "uid": "ConWFAS8taggztGb4",
+              "community_id": "1:hQw7ANuDJuYs9jgOrAc8ZQHy37c="
+            },
+            {
+              "id": "zeek:conn.log#L55",
+              "ts": "2026-11-27T00:14:30.062066078+00:00",
+              "uid": "CeUPfG3WcNsIRYIzCe",
+              "community_id": "1:tb/WeihRzd754herpHNfulmcBGk="
+            },
+            {
+              "id": "zeek:conn.log#L57",
+              "ts": "2026-11-27T00:14:30.062201977+00:00",
+              "uid": "C9tYXwksQQnygq8jj",
+              "community_id": "1:pO9rQ35NyH52RR3a5iPRNSY8b64="
+            },
+            {
+              "id": "zeek:conn.log#L59",
+              "ts": "2026-11-27T00:14:30.062431097+00:00",
+              "uid": "CgsH8itlaIvN81Zkg",
+              "community_id": "1:wJBX8qdjrRrCuwuiTEo+hnuwnL4="
+            },
+            {
+              "id": "zeek:conn.log#L61",
+              "ts": "2026-11-27T00:14:30.062479973+00:00",
+              "uid": "CJaYl8IUoHYZaYgrg",
+              "community_id": "1:4ho+4IOO7LrhMZZR+yuao29/RI0="
+            },
+            {
+              "id": "zeek:conn.log#L63",
+              "ts": "2026-11-27T00:14:30.062530040+00:00",
+              "uid": "CCtzm74Ty5lJG1ZXZd",
+              "community_id": "1:KqFJ6w14kyZa+vXzTznxIy4coIs="
+            },
+            {
+              "id": "zeek:conn.log#L65",
+              "ts": "2026-11-27T00:14:30.062577009+00:00",
+              "uid": "CCu0AN3zpHWR2JyxK9",
+              "community_id": "1:fmaneg+GGukwLdFrBe5sjk8GkJw="
+            },
+            {
+              "id": "zeek:conn.log#L67",
+              "ts": "2026-11-27T00:14:30.062623978+00:00",
+              "uid": "COGYPz3NH4VkXrU7n5",
+              "community_id": "1:mjQ0i1SUJw5QX4Rfa5xshJzhfVg="
+            }
+          ],
+          "total_evidence": 3000,
+          "finding_id": "F-003"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:14:30.095159+00:00",
+          "end": "2026-11-27T00:14:30.095159+00:00",
+          "summary": "ET SCAN Suspicious inbound to MSSQL port 1433",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Suspicious inbound to MSSQL port 1433"
+            ],
+            "signature_ids": [
+              2010935
+            ],
+            "categories": [
+              "Potentially Bad Traffic"
+            ],
+            "sig_severity": 2,
+            "dst_port": 1433
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L120",
+              "ts": "2026-11-27T00:14:30.095159+00:00",
+              "uid": null,
+              "community_id": "1:efzbu/e1iJ1egMBHsBtZgiQe3tk=",
+              "linked_zeek_uid": "CP3PMG2nnV1dlhwW8d",
+              "linked_zeek_conn": "zeek:conn.log#L1593"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-005"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:14:30.113623+00:00",
+          "end": "2026-11-27T00:14:30.113623+00:00",
+          "summary": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Suspicious inbound to Oracle SQL port 1521"
+            ],
+            "signature_ids": [
+              2010936
+            ],
+            "categories": [
+              "Potentially Bad Traffic"
+            ],
+            "sig_severity": 2,
+            "dst_port": 1521
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L122",
+              "ts": "2026-11-27T00:14:30.113623+00:00",
+              "uid": null,
+              "community_id": "1:rk5yfimFziaHo0nLL0RBNSegy2Q=",
+              "linked_zeek_uid": "C6RG1M2svHisSLQYj3",
+              "linked_zeek_conn": "zeek:conn.log#L3633"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-007"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:16:00+00:00",
+          "end": "2026-11-27T00:16:10+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.221",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.2207,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "mean_orig_bytes: 1513.40 vs normal 75.00 (+3.0 sd)",
+              "mean_resp_bytes: 2102.80 vs normal 1135.00 (+1.5 sd)",
+              "n_conns: 5.00 vs normal 3.00 (+0.7 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 5.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 0.17,
+              "mean_orig_bytes": 1513.4,
+              "mean_resp_bytes": 2102.8
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6084",
+              "ts": "2026-11-27T00:16:09.327929974+00:00",
+              "uid": "CVGN0P3EGCtDsIfA5g",
+              "community_id": "1:NlvRRMtVgBBGEVKkx7vjSOtPiNc="
+            },
+            {
+              "id": "zeek:conn.log#L6085",
+              "ts": "2026-11-27T00:16:09.667412996+00:00",
+              "uid": "Cy3xvk3ifKCzPyr0Id",
+              "community_id": "1:OEqmqsNTGLclxSVjnIfbexs+ZDo="
+            },
+            {
+              "id": "zeek:conn.log#L6088",
+              "ts": "2026-11-27T00:16:09.667438030+00:00",
+              "uid": "CB67cPpr78cKcWDBl",
+              "community_id": "1:SzoZYRWraRD3m31L8y4gQiO9XTo="
+            },
+            {
+              "id": "zeek:conn.log#L6086",
+              "ts": "2026-11-27T00:16:09.668371916+00:00",
+              "uid": "C3B2DHnlwwLt3ObQ2",
+              "community_id": "1:opwytLIzIfMxakxuiMvGjVIXUWg="
+            },
+            {
+              "id": "zeek:conn.log#L6087",
+              "ts": "2026-11-27T00:16:09.668495893+00:00",
+              "uid": "CgjR9N1lDWSySwJDnf",
+              "community_id": "1:88P8IycZMs24hu4t4zuMZvxoYoo="
+            }
+          ],
+          "total_evidence": 5,
+          "finding_id": "M-005"
+        },
+        {
+          "detector": "rule:ssh_bruteforce",
+          "event_type": "ssh_bruteforce",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:16:09.337584019+00:00",
+          "end": "2026-11-27T00:16:41.907830+00:00",
+          "summary": "7 failed SSH sessions followed by a SUCCESSFUL login",
+          "metrics": {
+            "rule": "failed_sessions >= 3, gaps <= 120s",
+            "failed_sessions": 7,
+            "successful_sessions": 1,
+            "total_sessions": 9,
+            "auth_attempts_total": 34,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "server_port": 2222
+          },
+          "evidence": [
+            {
+              "id": "zeek:ssh.log#L1",
+              "ts": "2026-11-27T00:16:09.337584019+00:00",
+              "uid": "CVGN0P3EGCtDsIfA5g",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L2",
+              "ts": "2026-11-27T00:16:09.686058044+00:00",
+              "uid": "Cy3xvk3ifKCzPyr0Id",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L5",
+              "ts": "2026-11-27T00:16:09.688771963+00:00",
+              "uid": "CB67cPpr78cKcWDBl",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L3",
+              "ts": "2026-11-27T00:16:09.689603090+00:00",
+              "uid": "C3B2DHnlwwLt3ObQ2",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L4",
+              "ts": "2026-11-27T00:16:09.693121910+00:00",
+              "uid": "CgjR9N1lDWSySwJDnf",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L8",
+              "ts": "2026-11-27T00:16:41.905109882+00:00",
+              "uid": "CAQ4CJ3nU5I8urK4Dl",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L7",
+              "ts": "2026-11-27T00:16:41.906730890+00:00",
+              "uid": "C4N9p5bzO0mwRydCd",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L9",
+              "ts": "2026-11-27T00:16:41.907044888+00:00",
+              "uid": "CoQjBV36RAmP0g6Q8",
+              "community_id": null
+            },
+            {
+              "id": "zeek:ssh.log#L6",
+              "ts": "2026-11-27T00:16:41.907830+00:00",
+              "uid": "CuinKcBYaKT9oheW2",
+              "community_id": null
+            }
+          ],
+          "total_evidence": 9,
+          "finding_id": "F-010"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:16:40+00:00",
+          "end": "2026-11-27T00:16:50+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.214",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.2143,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "mean_orig_bytes: 1311.00 vs normal 75.00 (+2.8 sd)",
+              "mean_resp_bytes: 1916.00 vs normal 1135.00 (+1.2 sd)",
+              "n_conns: 4.00 vs normal 3.00 (+0.3 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 4.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 0.18,
+              "mean_orig_bytes": 1311.0,
+              "mean_resp_bytes": 1916.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6104",
+              "ts": "2026-11-27T00:16:41.873146057+00:00",
+              "uid": "CuinKcBYaKT9oheW2",
+              "community_id": "1:USlmD0JkKAnpdFe46FfBLFjNshE="
+            },
+            {
+              "id": "zeek:conn.log#L6101",
+              "ts": "2026-11-27T00:16:41.876034021+00:00",
+              "uid": "C4N9p5bzO0mwRydCd",
+              "community_id": "1:/pgJFXS3x8UVDirPfXm58ulaUo0="
+            },
+            {
+              "id": "zeek:conn.log#L6102",
+              "ts": "2026-11-27T00:16:41.876296997+00:00",
+              "uid": "CAQ4CJ3nU5I8urK4Dl",
+              "community_id": "1:DXnhSnGNmvprm2Kt87T6K8xXE08="
+            },
+            {
+              "id": "zeek:conn.log#L6103",
+              "ts": "2026-11-27T00:16:41.878895998+00:00",
+              "uid": "CoQjBV36RAmP0g6Q8",
+              "community_id": "1:ZhVJJjxzubNZdyKhkqUly0cPjD8="
+            }
+          ],
+          "total_evidence": 4,
+          "finding_id": "M-006"
+        }
+      ],
+      "finding_ids": [
+        "M-004",
+        "F-003",
+        "F-005",
+        "F-007",
+        "M-005",
+        "F-010",
+        "M-006"
+      ],
+      "event_types": [
+        "anomaly",
+        "port_scan",
+        "signature_alert",
+        "ssh_bruteforce"
+      ],
+      "detectors": [
+        "ml:isolation_forest",
+        "rule:port_scan",
+        "rule:ssh_bruteforce",
+        "suricata"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-27T00:13:30+00:00",
+          "2026-11-27T00:17:50+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 3009,
+          "conn_states": {
+            "REJ": 2999,
+            "SF": 9,
+            "RSTO": 1
+          },
+          "distinct_dst_ports": 3000,
+          "top_dst_ports": {
+            "2222": 10,
+            "1720": 1,
+            "139": 1,
+            "135": 1,
+            "445": 1
+          },
+          "bytes_sent": 12811,
+          "bytes_received": 18178
+        },
+        "ssh_sessions": [
+          {
+            "ts": "2026-11-27T00:16:09.337584019+00:00",
+            "auth_success": null,
+            "auth_attempts": 0,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L1"
+          },
+          {
+            "ts": "2026-11-27T00:16:09.686058044+00:00",
+            "auth_success": false,
+            "auth_attempts": 6,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L2"
+          },
+          {
+            "ts": "2026-11-27T00:16:09.689603090+00:00",
+            "auth_success": false,
+            "auth_attempts": 6,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L3"
+          },
+          {
+            "ts": "2026-11-27T00:16:09.693121910+00:00",
+            "auth_success": false,
+            "auth_attempts": 6,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L4"
+          },
+          {
+            "ts": "2026-11-27T00:16:09.688771963+00:00",
+            "auth_success": false,
+            "auth_attempts": 6,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L5"
+          },
+          {
+            "ts": "2026-11-27T00:16:41.907830+00:00",
+            "auth_success": true,
+            "auth_attempts": 3,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L6"
+          },
+          {
+            "ts": "2026-11-27T00:16:41.906730890+00:00",
+            "auth_success": false,
+            "auth_attempts": 3,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L7"
+          },
+          {
+            "ts": "2026-11-27T00:16:41.905109882+00:00",
+            "auth_success": false,
+            "auth_attempts": 2,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L8"
+          },
+          {
+            "ts": "2026-11-27T00:16:41.907044888+00:00",
+            "auth_success": false,
+            "auth_attempts": 2,
+            "client": "SSH-2.0-libssh_0.10.6",
+            "evidence": "zeek:ssh.log#L9"
+          }
+        ]
+      },
+      "severity": "critical",
+      "severity_score": 12,
+      "severity_reasons": [
+        "+1 port scan rule fired (reconnaissance)",
+        "+3 SSH brute-force rule fired",
+        "+4 successful SSH login after failed attempts (possible compromise)",
+        "+2 strongest Suricata signature",
+        "+1 ML anomaly detector flagged this traffic",
+        "+1 3 detector types agree (ml, rule, suricata)"
+      ],
+      "llm": {
+        "model": "llama3.1:8b",
+        "runtime": "Ollama",
+        "endpoint": "http://localhost:11434/api/chat",
+        "options": {
+          "temperature": 0,
+          "seed": 42,
+          "num_ctx": 8192
+        },
+        "duration_sec": 340.1,
+        "analysis": {
+          "interpretation": "An attacker attempted to gain access to a system via SSH, using brute-force methods, and was successful after several failed attempts.",
+          "timeline": [
+            "2026-11-27T00:14:30+00:00 - Port scan detected (F-003)",
+            "2026-11-27T00:14:30+00:00 - Suspicious inbound traffic to MSSQL port 1433 (F-005)",
+            "2026-11-27T00:14:30+00:00 - Suspicious inbound traffic to Oracle SQL port 1521 (F-007)",
+            "2026-11-27T00:16:00+00:00 - Anomaly detected (M-005)",
+            "2026-11-27T00:16:09+00:00 - SSH brute-force attempt (F-010)",
+            "2026-11-27T00:16:41+00:00 - Successful SSH login (F-010)"
+          ],
+          "outcome": "succeeded",
+          "attack_stage": "initial access",
+          "reasoning": [
+            {
+              "claim": "An attacker performed a port scan.",
+              "evidence": [
+                "F-003",
+                "zeek:conn.log#L49"
+              ]
+            },
+            {
+              "claim": "The port scan detected open ports, including 2222.",
+              "evidence": [
+                "F-003",
+                "zeek:conn.log#L1653"
+              ]
+            },
+            {
+              "claim": "An attacker attempted to gain access via SSH using brute-force methods.",
+              "evidence": [
+                "F-010",
+                "zeek:ssh.log#L1"
+              ]
+            },
+            {
+              "claim": "The attacker was successful after several failed attempts.",
+              "evidence": [
+                "F-010",
+                "zeek:ssh.log#L6"
+              ]
+            }
+          ],
+          "confidence": "high",
+          "uncertainty": [
+            "The evidence does not specify the attacker's ultimate goal or the system they attempted to access."
+          ],
+          "alternative_explanations": [
+            "The port scan and SSH brute-force attempts could be the result of a misconfigured system or a legitimate user attempting to access the system."
+          ],
+          "severity_comment": "The rule-based severity is accurate, as the attack was successful and resulted in unauthorized access to the system.",
+          "recommended_next_steps": [
+            "Investigate the system that was accessed via SSH to determine the extent of the compromise.",
+            "Review the system's SSH configuration to ensure that brute-force protection is enabled and effective."
+          ]
+        },
+        "validation": {
+          "passed": true,
+          "issues": [],
+          "cited_ids": [
+            "F-003",
+            "F-010",
+            "zeek:conn.log#L1653",
+            "zeek:conn.log#L49",
+            "zeek:ssh.log#L1",
+            "zeek:ssh.log#L6"
+          ],
+          "unsupported_ids": [],
+          "uncited_claims": [],
+          "unknown_ips": [],
+          "missed_key_facts": [],
+          "raw_log_citations": 4
+        },
+        "raw_response": "{\n  \"interpretation\": \"An attacker attempted to gain access to a system via SSH, using brute-force methods, and was successful after several failed attempts.\",\n  \"timeline\": [\n    \"2026-11-27T00:14:30+00:00 - Port scan detected (F-003)\",\n    \"2026-11-27T00:14:30+00:00 - Suspicious inbound traffic to MSSQL port 1433 (F-005)\",\n    \"2026-11-27T00:14:30+00:00 - Suspicious inbound traffic to Oracle SQL port 1521 (F-007)\",\n    \"2026-11-27T00:16:00+00:00 - Anomaly detected (M-005)\",\n    \"2026-11-27T00:16:09+00:00 - SSH brute-force attempt (F-010)\",\n    \"2026-11-27T00:16:41+00:00 - Successful SSH login (F-010)\"\n  ],\n  \"outcome\": \"succeeded\",\n  \"attack_stage\": \"initial access\",\n  \"reasoning\": [\n    {\n      \"claim\": \"An attacker performed a port scan.\",\n      \"evidence\": [\"F-003\", \"zeek:conn.log#L49\"]\n    },\n    {\n      \"claim\": \"The port scan detected open ports, including 2222.\",\n      \"evidence\": [\"F-003\", \"zeek:conn.log#L1653\"]\n    },\n    {\n      \"claim\": \"An attacker attempted to gain access via SSH using brute-force methods.\",\n      \"evidence\": [\"F-010\", \"zeek:ssh.log#L1\"]\n    },\n    {\n      \"claim\": \"The attacker was successful after several failed attempts.\",\n      \"evidence\": [\"F-010\", \"zeek:ssh.log#L6\"]\n    }\n  ],\n  \"confidence\": \"high\",\n  \"uncertainty\": [\n    \"The evidence does not specify the attacker's ultimate goal or the system they attempted to access.\"\n  ],\n  \"alternative_explanations\": [\n    \"The port scan and SSH brute-force attempts could be the result of a misconfigured system or a legitimate user attempting to access the system.\"\n  ],\n  \"severity_comment\": \"The rule-based severity is accurate, as the attack was successful and resulted in unauthorized access to the system.\",\n  \"recommended_next_steps\": [\n    \"Investigate the system that was accessed via SSH to determine the extent of the compromise.\",\n    \"Review the system's SSH configuration to ensure that brute-force protection is enabled and effective.\"\n  ]\n}"
+      }
+    },
+    {
+      "investigation_id": "INV-003",
+      "dataset": "suspicious",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.10",
+      "start": "2026-11-27T00:22:50+00:00",
+      "end": "2026-11-27T00:23:00+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:22:50+00:00",
+          "end": "2026-11-27T00:23:00+00:00",
+          "summary": "1 anomalous window(s); lowest score -0.044",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.0444,
+            "anomalous_windows": 1,
+            "top_deviations": [
+              "mean_resp_bytes: 385.09 vs normal 1135.00 (-3.0 sd)",
+              "n_conns: 11.00 vs normal 3.00 (+2.2 sd)",
+              "mean_duration: 0.00 vs normal 0.00 (-0.2 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 11.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 0.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 86.45,
+              "mean_resp_bytes": 385.09
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6130",
+              "ts": "2026-11-27T00:22:50.921861887+00:00",
+              "uid": "CT0HuV1lmalLN3Sgu8",
+              "community_id": "1:DZosContJSDfRtRwAMbN2U9JUto="
+            },
+            {
+              "id": "zeek:conn.log#L6131",
+              "ts": "2026-11-27T00:22:50.933985949+00:00",
+              "uid": "C5yWPNmrYMY435ug3",
+              "community_id": "1:gghef9lBfmQjpaxcQvF3NS/UtrI="
+            },
+            {
+              "id": "zeek:conn.log#L6132",
+              "ts": "2026-11-27T00:22:50.938601017+00:00",
+              "uid": "ClPyc1ThNzeM2tbDb",
+              "community_id": "1:wDTsQoaj5Jc/zVdTCzXVEogHmvc="
+            },
+            {
+              "id": "zeek:conn.log#L6133",
+              "ts": "2026-11-27T00:22:50.942732096+00:00",
+              "uid": "CCIJ4lBd8gvFQGNma",
+              "community_id": "1:/73tAtOTChw8RRbV5TfAyx9o8p8="
+            },
+            {
+              "id": "zeek:conn.log#L6134",
+              "ts": "2026-11-27T00:22:50.947125912+00:00",
+              "uid": "CKLMHX1Ud4rDUUft9c",
+              "community_id": "1:m4d+DGnFfih5vbkzeUIKiJ2qz40="
+            },
+            {
+              "id": "zeek:conn.log#L6135",
+              "ts": "2026-11-27T00:22:50.952898026+00:00",
+              "uid": "CxHW2X229Ov0KnXfi2",
+              "community_id": "1:ZUk8SKareN0nb2FzGFe8FYgaiHs="
+            },
+            {
+              "id": "zeek:conn.log#L6136",
+              "ts": "2026-11-27T00:22:50.957465887+00:00",
+              "uid": "CtnEjJ1dl90c2Uz9O1",
+              "community_id": "1:V+wdfKU8Byec0OvY+K1EJ7cBT4M="
+            },
+            {
+              "id": "zeek:conn.log#L6137",
+              "ts": "2026-11-27T00:22:50.961540937+00:00",
+              "uid": "CN8S973nLixPs8CwR4",
+              "community_id": "1:NkZBN3QDZzm+mCKxEPDQ+TaDvWA="
+            },
+            {
+              "id": "zeek:conn.log#L6138",
+              "ts": "2026-11-27T00:22:50.969065905+00:00",
+              "uid": "CbKaJy2fSl3rY1jlv9",
+              "community_id": "1:h7oxh/BWkWhlJSnv+vKzC+LTDIk="
+            },
+            {
+              "id": "zeek:conn.log#L6139",
+              "ts": "2026-11-27T00:22:50.973929882+00:00",
+              "uid": "CbnKTb3m7x4SHjtBE",
+              "community_id": "1:Ft36Ka8EyUcLpCgo+2jnV5XRAic="
+            }
+          ],
+          "total_evidence": 11,
+          "finding_id": "M-003"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:22:50.926971+00:00",
+          "end": "2026-11-27T00:22:50.926971+00:00",
+          "summary": "ET SCAN Sqlmap SQL Injection Scan",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Sqlmap SQL Injection Scan"
+            ],
+            "signature_ids": [
+              2008538
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L2161",
+              "ts": "2026-11-27T00:22:50.926971+00:00",
+              "uid": null,
+              "community_id": "1:DZosContJSDfRtRwAMbN2U9JUto=",
+              "linked_zeek_uid": "CT0HuV1lmalLN3Sgu8",
+              "linked_zeek_conn": "zeek:conn.log#L6130",
+              "linked_zeek_http": "zeek:http.log#L121"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-013"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:22:50.934284+00:00",
+          "end": "2026-11-27T00:22:50.934284+00:00",
+          "summary": "ET SCAN Sqlmap SQL Injection Scan",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Sqlmap SQL Injection Scan"
+            ],
+            "signature_ids": [
+              2008538
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L2184",
+              "ts": "2026-11-27T00:22:50.934284+00:00",
+              "uid": null,
+              "community_id": "1:gghef9lBfmQjpaxcQvF3NS/UtrI=",
+              "linked_zeek_uid": "C5yWPNmrYMY435ug3",
+              "linked_zeek_conn": "zeek:conn.log#L6131",
+              "linked_zeek_http": "zeek:http.log#L122"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-014"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:22:50.938804+00:00",
+          "end": "2026-11-27T00:22:50.938804+00:00",
+          "summary": "ET INFO Request to Hidden Environment File - Inbound",
+          "metrics": {
+            "signatures": [
+              "ET INFO Request to Hidden Environment File - Inbound"
+            ],
+            "signature_ids": [
+              2031502
+            ],
+            "categories": [
+              "Misc activity"
+            ],
+            "sig_severity": 3,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L2207",
+              "ts": "2026-11-27T00:22:50.938804+00:00",
+              "uid": null,
+              "community_id": "1:wDTsQoaj5Jc/zVdTCzXVEogHmvc=",
+              "linked_zeek_uid": "ClPyc1ThNzeM2tbDb",
+              "linked_zeek_conn": "zeek:conn.log#L6132",
+              "linked_zeek_http": "zeek:http.log#L123"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-015"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.10",
+          "start": "2026-11-27T00:22:50.974110+00:00",
+          "end": "2026-11-27T00:22:50.974110+00:00",
+          "summary": "ET WEB_SERVER /etc/passwd Detected in URI",
+          "metrics": {
+            "signatures": [
+              "ET WEB_SERVER /etc/passwd Detected in URI"
+            ],
+            "signature_ids": [
+              2049400
+            ],
+            "categories": [
+              "Attempted Information Leak"
+            ],
+            "sig_severity": 2,
+            "dst_port": 80
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L2362",
+              "ts": "2026-11-27T00:22:50.974110+00:00",
+              "uid": null,
+              "community_id": "1:Ft36Ka8EyUcLpCgo+2jnV5XRAic=",
+              "linked_zeek_uid": "CbnKTb3m7x4SHjtBE",
+              "linked_zeek_conn": "zeek:conn.log#L6139",
+              "linked_zeek_http": "zeek:http.log#L130"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-016"
+        }
+      ],
+      "finding_ids": [
+        "M-003",
+        "F-013",
+        "F-014",
+        "F-015",
+        "F-016"
+      ],
+      "event_types": [
+        "anomaly",
+        "signature_alert"
+      ],
+      "detectors": [
+        "ml:isolation_forest",
+        "suricata"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-27T00:21:50+00:00",
+          "2026-11-27T00:24:00+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 11,
+          "conn_states": {
+            "SF": 11
+          },
+          "distinct_dst_ports": 1,
+          "top_dst_ports": {
+            "80": 11
+          },
+          "bytes_sent": 951,
+          "bytes_received": 4236
+        },
+        "http_requests": [
+          {
+            "method": "GET",
+            "uri": "/admin",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.922039986+00:00",
+            "evidence": "zeek:http.log#L121"
+          },
+          {
+            "method": "GET",
+            "uri": "/login",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.934170961+00:00",
+            "evidence": "zeek:http.log#L122"
+          },
+          {
+            "method": "GET",
+            "uri": "/.env",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.938683987+00:00",
+            "evidence": "zeek:http.log#L123"
+          },
+          {
+            "method": "GET",
+            "uri": "/wp-login.php",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.942857981+00:00",
+            "evidence": "zeek:http.log#L124"
+          },
+          {
+            "method": "GET",
+            "uri": "/phpmyadmin",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.948461056+00:00",
+            "evidence": "zeek:http.log#L125"
+          },
+          {
+            "method": "GET",
+            "uri": "/backup.zip",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.952991962+00:00",
+            "evidence": "zeek:http.log#L126"
+          },
+          {
+            "method": "GET",
+            "uri": "/config.php",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.957545042+00:00",
+            "evidence": "zeek:http.log#L127"
+          },
+          {
+            "method": "GET",
+            "uri": "/.git/config",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.961661100+00:00",
+            "evidence": "zeek:http.log#L128"
+          },
+          {
+            "method": "GET",
+            "uri": "/server-status",
+            "status": 404,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.969177008+00:00",
+            "evidence": "zeek:http.log#L129"
+          },
+          {
+            "method": "GET",
+            "uri": "/../../etc/passwd",
+            "status": 400,
+            "user_agent": "curl/7.88.1",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.974016905+00:00",
+            "evidence": "zeek:http.log#L130"
+          },
+          {
+            "method": "GET",
+            "uri": "/index.html?id=1' OR '1'='1",
+            "status": 200,
+            "user_agent": "sqlmap/1.7",
+            "count": 1,
+            "first_seen": "2026-11-27T00:22:50.978619099+00:00",
+            "evidence": "zeek:http.log#L131"
+          }
+        ]
+      },
+      "severity": "medium",
+      "severity_score": 4,
+      "severity_reasons": [
+        "+2 strongest Suricata signature",
+        "+1 ML anomaly detector flagged this traffic",
+        "+1 2 detector types agree (ml, suricata)"
+      ],
+      "llm": null
+    },
+    {
+      "investigation_id": "INV-004",
+      "dataset": "suspicious",
+      "src_ip": "172.28.0.100",
+      "dst_ip": "172.28.0.20",
+      "start": "2026-11-27T00:27:10+00:00",
+      "end": "2026-11-27T00:29:30+00:00",
+      "findings": [
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:27:10+00:00",
+          "end": "2026-11-27T00:27:30+00:00",
+          "summary": "2 anomalous window(s); lowest score -0.113",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1134,
+            "anomalous_windows": 2,
+            "top_deviations": [
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "failed_ratio: 1.00 vs normal 0.00 (+6.9 sd)",
+              "mean_orig_bytes: 0.00 vs normal 75.00 (-4.8 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6141",
+              "ts": "2026-11-27T00:27:10.011898041+00:00",
+              "uid": "CMHI1e48djwn31nLml",
+              "community_id": "1:Xsa0wkHbResYKQzh5KnrL4d73ek="
+            },
+            {
+              "id": "zeek:conn.log#L6142",
+              "ts": "2026-11-27T00:27:25.027352095+00:00",
+              "uid": "CsT7ZO1yynEzXRecbf",
+              "community_id": "1:ObOO6q/mHle6j9bDkg60XqpHqyE="
+            }
+          ],
+          "total_evidence": 2,
+          "finding_id": "M-007"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:27:40+00:00",
+          "end": "2026-11-27T00:28:00+00:00",
+          "summary": "2 anomalous window(s); lowest score -0.113",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1134,
+            "anomalous_windows": 2,
+            "top_deviations": [
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "failed_ratio: 1.00 vs normal 0.00 (+6.9 sd)",
+              "mean_orig_bytes: 0.00 vs normal 75.00 (-4.8 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6143",
+              "ts": "2026-11-27T00:27:40.042670965+00:00",
+              "uid": "COEjBF4fyNbzdJmvMj",
+              "community_id": "1:4ZhSZ3VSsrRG7Ol4MqwSrYon/Fg="
+            },
+            {
+              "id": "zeek:conn.log#L6144",
+              "ts": "2026-11-27T00:27:55.057813883+00:00",
+              "uid": "CidwcozVYjvOIYRxh",
+              "community_id": "1:PwxsrJgZDQbG5fBZuGXa5nvwwSE="
+            }
+          ],
+          "total_evidence": 2,
+          "finding_id": "M-008"
+        },
+        {
+          "detector": "suricata",
+          "event_type": "signature_alert",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:27:40.042671+00:00",
+          "end": "2026-11-27T00:27:40.042671+00:00",
+          "summary": "ET SCAN Suspicious inbound to mySQL port 3306",
+          "metrics": {
+            "signatures": [
+              "ET SCAN Suspicious inbound to mySQL port 3306"
+            ],
+            "signature_ids": [
+              2010937
+            ],
+            "categories": [
+              "Potentially Bad Traffic"
+            ],
+            "sig_severity": 2,
+            "dst_port": 3306
+          },
+          "evidence": [
+            {
+              "id": "suricata:eve.json#L2435",
+              "ts": "2026-11-27T00:27:40.042671+00:00",
+              "uid": null,
+              "community_id": "1:4ZhSZ3VSsrRG7Ol4MqwSrYon/Fg=",
+              "linked_zeek_uid": "COEjBF4fyNbzdJmvMj",
+              "linked_zeek_conn": "zeek:conn.log#L6143"
+            }
+          ],
+          "total_evidence": 1,
+          "finding_id": "F-017"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:28:10+00:00",
+          "end": "2026-11-27T00:28:30+00:00",
+          "summary": "2 anomalous window(s); lowest score -0.113",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1134,
+            "anomalous_windows": 2,
+            "top_deviations": [
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "failed_ratio: 1.00 vs normal 0.00 (+6.9 sd)",
+              "mean_orig_bytes: 0.00 vs normal 75.00 (-4.8 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6145",
+              "ts": "2026-11-27T00:28:10.073127031+00:00",
+              "uid": "CUMDqb17UEPvJMSvuk",
+              "community_id": "1:VrjJ1jcHH82g1OPo+Gi9GRe2r+4="
+            },
+            {
+              "id": "zeek:conn.log#L6146",
+              "ts": "2026-11-27T00:28:25.088557959+00:00",
+              "uid": "CEI8pb1nWCo2Z15z9h",
+              "community_id": "1:G2/M23yfC5uqI4yZr0KPiqDK3LA="
+            }
+          ],
+          "total_evidence": 2,
+          "finding_id": "M-009"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:28:40+00:00",
+          "end": "2026-11-27T00:29:00+00:00",
+          "summary": "2 anomalous window(s); lowest score -0.113",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1134,
+            "anomalous_windows": 2,
+            "top_deviations": [
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "failed_ratio: 1.00 vs normal 0.00 (+6.9 sd)",
+              "mean_orig_bytes: 0.00 vs normal 75.00 (-4.8 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6147",
+              "ts": "2026-11-27T00:28:40.104058981+00:00",
+              "uid": "Cjw8k02KD74c8TD934",
+              "community_id": "1:OnATmc+wIXm0moXrCK8K6vbgz88="
+            },
+            {
+              "id": "zeek:conn.log#L6148",
+              "ts": "2026-11-27T00:28:55.119900942+00:00",
+              "uid": "C761vf1FVNTEqtOOzj",
+              "community_id": "1:fTtJ3PgTPx76jKcud8VFx9bsK70="
+            }
+          ],
+          "total_evidence": 2,
+          "finding_id": "M-010"
+        },
+        {
+          "detector": "ml:isolation_forest",
+          "event_type": "anomaly",
+          "src_ip": "172.28.0.100",
+          "dst_ip": "172.28.0.20",
+          "start": "2026-11-27T00:29:10+00:00",
+          "end": "2026-11-27T00:29:30+00:00",
+          "summary": "2 anomalous window(s); lowest score -0.113",
+          "metrics": {
+            "model": "IsolationForest(n_estimators=200, random_state=42)",
+            "window_sec": 10,
+            "lowest_score": -0.1134,
+            "anomalous_windows": 2,
+            "top_deviations": [
+              "mean_resp_bytes: 0.00 vs normal 1135.00 (-18.8 sd)",
+              "failed_ratio: 1.00 vs normal 0.00 (+6.9 sd)",
+              "mean_orig_bytes: 0.00 vs normal 75.00 (-4.8 sd)"
+            ],
+            "worst_window_features": {
+              "n_conns": 1.0,
+              "distinct_dst_ports": 1.0,
+              "failed_ratio": 1.0,
+              "mean_duration": 0.0,
+              "mean_orig_bytes": 0.0,
+              "mean_resp_bytes": 0.0
+            }
+          },
+          "evidence": [
+            {
+              "id": "zeek:conn.log#L6149",
+              "ts": "2026-11-27T00:29:10.135250092+00:00",
+              "uid": "CaY4hb1rHobKb30oub",
+              "community_id": "1:yOHojEL/NF9OK2TT/tWF/pWfYpc="
+            },
+            {
+              "id": "zeek:conn.log#L6150",
+              "ts": "2026-11-27T00:29:25.150641918+00:00",
+              "uid": "CF2wtm1ubbruRGlU3k",
+              "community_id": "1:P94SygLjy5wPjo5PVBCXm9cLsl8="
+            }
+          ],
+          "total_evidence": 2,
+          "finding_id": "M-011"
+        }
+      ],
+      "finding_ids": [
+        "M-007",
+        "M-008",
+        "F-017",
+        "M-009",
+        "M-010",
+        "M-011"
+      ],
+      "event_types": [
+        "anomaly",
+        "signature_alert"
+      ],
+      "detectors": [
+        "ml:isolation_forest",
+        "suricata"
+      ],
+      "zeek_context": {
+        "window": [
+          "2026-11-27T00:26:10+00:00",
+          "2026-11-27T00:30:30+00:00"
+        ],
+        "conn_summary": {
+          "total_connections": 10,
+          "conn_states": {
+            "REJ": 9,
+            "RSTO": 1
+          },
+          "distinct_dst_ports": 10,
+          "top_dst_ports": {
+            "443": 1,
+            "21": 1,
+            "3306": 1,
+            "8080": 1,
+            "110": 1
+          },
+          "bytes_sent": 0,
+          "bytes_received": 0
+        }
+      },
+      "severity": "medium",
+      "severity_score": 4,
+      "severity_reasons": [
+        "+2 strongest Suricata signature",
+        "+1 ML anomaly detector flagged this traffic",
+        "+1 2 detector types agree (ml, suricata)"
+      ],
+      "llm": null
+    }
+  ]
+}
