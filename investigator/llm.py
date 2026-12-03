@@ -34,6 +34,8 @@ REQUIRED_KEYS = ["interpretation", "timeline", "outcome", "attack_stage", "reaso
                  "confidence", "uncertainty", "alternative_explanations",
                  "severity_comment", "recommended_next_steps"]
 
+LLM_OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 8192}
+
 ID_RE = re.compile(r"(?:zeek|suricata):[\w.]+#L\d+|\b(?:F|M|INV)-\d{3}\b")
 IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 
@@ -66,6 +68,10 @@ def build_evidence_pack(inv: dict) -> dict:
         } for f in inv["findings"]],
         "zeek_context": inv["zeek_context"],
     }
+
+
+def _pack_text(inv: dict) -> str:
+    return json.dumps(build_evidence_pack(inv), indent=1, default=str)
 
 
 def key_facts(inv: dict) -> list:
@@ -123,40 +129,49 @@ def validate(analysis: dict, pack_text: str, facts: list) -> dict:
             "missed_key_facts": missed_facts, "raw_log_citations": len(raw_cited)}
 
 
-def analyze(inv: dict) -> dict:
-    """Send one investigation to the local LLM and validate the answer."""
-    pack = build_evidence_pack(inv)
-    pack_text = json.dumps(pack, indent=1, default=str)
-    body = {
+def build_request(inv: dict) -> dict:
+    """The exact request body to send to Ollama's /api/chat (n8n can send this)."""
+    return {
         "model": config.MODEL,
         "stream": False,
         "format": "json",
-        "options": {"temperature": 0, "seed": 42, "num_ctx": 8192},
+        "options": LLM_OPTIONS,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": "Evidence pack:\n" + pack_text},
+            {"role": "user", "content": "Evidence pack:\n" + _pack_text(inv)},
         ],
     }
-    t0 = time.time()
-    r = requests.post(config.OLLAMA_URL, json=body, timeout=900)
-    r.raise_for_status()
-    content = r.json()["message"]["content"]
+
+
+def process_response(inv: dict, content: str, duration_sec=None) -> dict:
+    """Parse + validate the LLM's answer (whoever called Ollama: Python or n8n)."""
     try:
         analysis = json.loads(content)
-    except json.JSONDecodeError:
+        if not isinstance(analysis, dict):
+            analysis = {}
+    except (json.JSONDecodeError, TypeError):
         analysis = {}
 
     return {
         "model": config.MODEL,
         "runtime": "Ollama",
         "endpoint": config.OLLAMA_URL,
-        "options": body["options"],
-        "duration_sec": round(time.time() - t0, 1),
+        "options": LLM_OPTIONS,
+        "duration_sec": duration_sec,
         "analysis": analysis,
-        "validation": validate(analysis, pack_text, key_facts(inv)) if analysis
+        "validation": validate(analysis, _pack_text(inv), key_facts(inv)) if analysis
                       else {"passed": False, "issues": ["LLM did not return valid JSON"]},
         "raw_response": content,
     }
+
+
+def analyze(inv: dict) -> dict:
+    """Call Ollama directly from Python (used when n8n is not in the loop)."""
+    t0 = time.time()
+    r = requests.post(config.OLLAMA_URL, json=build_request(inv), timeout=900)
+    r.raise_for_status()
+    content = r.json()["message"]["content"]
+    return process_response(inv, content, round(time.time() - t0, 1))
 
 
 if __name__ == "__main__":
