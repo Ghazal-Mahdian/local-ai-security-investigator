@@ -3,26 +3,37 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "n1",
+      "id": "8c5b4c98-8bb1-4d9a-897a-e172deb49382",
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 300]
+      "position": [
+        -160,
+        48
+      ]
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "d1", "name": "dataset", "value": "suspicious", "type": "string" }
+            {
+              "id": "d1",
+              "name": "dataset",
+              "value": "suspicious",
+              "type": "string"
+            }
           ]
         },
         "options": {}
       },
-      "id": "n2",
+      "id": "8e89eeb8-cace-4ea0-9290-a73cf1abdb44",
       "name": "Input",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [220, 300]
+      "position": [
+        64,
+        48
+      ]
     },
     {
       "parameters": {
@@ -31,13 +42,18 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ dataset: $json.dataset }) }}",
-        "options": { "timeout": 600000 }
+        "options": {
+          "timeout": 600000
+        }
       },
-      "id": "n3",
+      "id": "2355a05e-3fdd-4441-9074-6c207d9fb7cf",
       "name": "Ingest (Zeek + Suricata)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [440, 300]
+      "position": [
+        288,
+        48
+      ]
     },
     {
       "parameters": {
@@ -46,57 +62,81 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ dataset: $('Input').first().json.dataset }) }}",
-        "options": { "timeout": 600000 }
+        "options": {
+          "timeout": 600000
+        }
       },
-      "id": "n4",
+      "id": "22db4b61-d5fb-43c4-ae31-40894ea7461c",
       "name": "Investigate (rules + ML + correlation)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [660, 300]
+      "position": [
+        496,
+        48
+      ]
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "const run = $input.first().json;\nconst picks = run.investigations.filter(i => i.needs_llm);\nif (picks.length === 0) {\n  return [{ json: { run_id: run.run_id, investigation_id: null, skip: true } }];\n}\nreturn picks.map(i => ({ json: { run_id: run.run_id, investigation_id: i.investigation_id, severity: i.severity, skip: false } }));"
       },
-      "id": "n5",
+      "id": "a36787a5-1880-4109-becc-c7cd13159299",
       "name": "Pick investigations for LLM",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [880, 300]
+      "position": [
+        720,
+        48
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
           "conditions": [
             {
               "id": "c1",
               "leftValue": "={{ $json.skip }}",
               "rightValue": "",
-              "operator": { "type": "boolean", "operation": "false", "singleValue": true }
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
         },
         "options": {}
       },
-      "id": "n6",
+      "id": "d14feba5-bb49-4523-92f0-455bb92b2bbc",
       "name": "Needs LLM?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1100, 300]
+      "position": [
+        944,
+        48
+      ]
     },
     {
       "parameters": {
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/llm-request/{{ $json.investigation_id }}",
-        "options": { "timeout": 60000 }
+        "options": {
+          "timeout": 60000
+        }
       },
-      "id": "n7",
+      "id": "18b84ada-e31b-41cd-8d9c-b066a8c92e0f",
       "name": "Get evidence pack",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1320, 180]
+      "position": [
+        1168,
+        -80
+      ]
     },
     {
       "parameters": {
@@ -105,13 +145,18 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.body) }}",
-        "options": { "timeout": 1200000 }
+        "options": {
+          "timeout": 1200000
+        }
       },
-      "id": "n8",
+      "id": "909b8b38-4849-4680-b4c6-8ce70eeede8d",
       "name": "Ask local LLM (Ollama)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1540, 180]
+      "position": [
+        1376,
+        -80
+      ]
     },
     {
       "parameters": {
@@ -120,67 +165,204 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json) }}",
-        "options": { "timeout": 60000 }
+        "options": {
+          "timeout": 60000
+        }
       },
-      "id": "n9",
+      "id": "fe6bdf68-af0f-4f3e-8aae-ee896dbe105c",
       "name": "Validate LLM answer",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1760, 180]
+      "position": [
+        1600,
+        -80
+      ]
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "const runId = $('Investigate (rules + ML + correlation)').first().json.run_id;\nconst checked = $input.all()\n  .filter(i => i.json.validation)\n  .map(i => ({ id: i.json.investigation_id, passed: i.json.validation.passed, issues: i.json.validation.issues }));\nreturn [{ json: { run_id: runId, llm_checked: checked } }];"
       },
-      "id": "n10",
+      "id": "4359e3d2-c8c8-47c5-8ad0-93113d83788f",
       "name": "Collect results",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1980, 300]
+      "position": [
+        1824,
+        48
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/report",
-        "options": { "timeout": 600000 }
+        "options": {
+          "timeout": 600000
+        }
       },
-      "id": "n11",
+      "id": "5f1bca3f-f1c0-4e5c-a946-26fed9daf0fd",
       "name": "Write report",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2200, 300]
+      "position": [
+        2048,
+        48
+      ]
     },
     {
       "parameters": {
-        "mode": "runOnceForAllItems",
         "jsCode": "const r = $input.first().json;\nconst sorted = [...r.investigations].sort((a, b) => b.severity_score - a.severity_score);\nconst top = sorted[0];\nreturn [{ json: {\n  run_id: r.run_id,\n  report_md: r.report_md,\n  report_json: r.report_json,\n  investigations: r.investigations.length,\n  highest: top ? `${top.investigation_id} ${top.severity.toUpperCase()} (${top.src_ip} -> ${top.dst_ip})` : null,\n  by_severity: sorted.map(i => `${i.investigation_id}: ${i.severity}`),\n  llm_validation: r.investigations\n    .filter(i => i.llm_validation_passed !== null && i.llm_validation_passed !== undefined)\n    .map(i => `${i.investigation_id}: ${i.llm_validation_passed ? 'PASSED' : 'FAILED'}`)\n} }];"
       },
-      "id": "n12",
+      "id": "fc004aef-995a-4e3d-8590-db6d42620a1f",
       "name": "Investigation result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [2420, 300]
+      "position": [
+        2256,
+        48
+      ]
     }
   ],
+  "pinData": {},
   "connections": {
-    "Start": { "main": [[{ "node": "Input", "type": "main", "index": 0 }]] },
-    "Input": { "main": [[{ "node": "Ingest (Zeek + Suricata)", "type": "main", "index": 0 }]] },
-    "Ingest (Zeek + Suricata)": { "main": [[{ "node": "Investigate (rules + ML + correlation)", "type": "main", "index": 0 }]] },
-    "Investigate (rules + ML + correlation)": { "main": [[{ "node": "Pick investigations for LLM", "type": "main", "index": 0 }]] },
-    "Pick investigations for LLM": { "main": [[{ "node": "Needs LLM?", "type": "main", "index": 0 }]] },
-    "Needs LLM?": {
+    "Start": {
       "main": [
-        [{ "node": "Get evidence pack", "type": "main", "index": 0 }],
-        [{ "node": "Collect results", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Get evidence pack": { "main": [[{ "node": "Ask local LLM (Ollama)", "type": "main", "index": 0 }]] },
-    "Ask local LLM (Ollama)": { "main": [[{ "node": "Validate LLM answer", "type": "main", "index": 0 }]] },
-    "Validate LLM answer": { "main": [[{ "node": "Collect results", "type": "main", "index": 0 }]] },
-    "Collect results": { "main": [[{ "node": "Write report", "type": "main", "index": 0 }]] },
-    "Write report": { "main": [[{ "node": "Investigation result", "type": "main", "index": 0 }]] }
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Ingest (Zeek + Suricata)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingest (Zeek + Suricata)": {
+      "main": [
+        [
+          {
+            "node": "Investigate (rules + ML + correlation)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Investigate (rules + ML + correlation)": {
+      "main": [
+        [
+          {
+            "node": "Pick investigations for LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick investigations for LLM": {
+      "main": [
+        [
+          {
+            "node": "Needs LLM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs LLM?": {
+      "main": [
+        [
+          {
+            "node": "Get evidence pack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Collect results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get evidence pack": {
+      "main": [
+        [
+          {
+            "node": "Ask local LLM (Ollama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask local LLM (Ollama)": {
+      "main": [
+        [
+          {
+            "node": "Validate LLM answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate LLM answer": {
+      "main": [
+        [
+          {
+            "node": "Collect results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect results": {
+      "main": [
+        [
+          {
+            "node": "Write report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write report": {
+      "main": [
+        [
+          {
+            "node": "Investigation result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
-  "pinData": {}
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a2460cd-0fef-443c-9973-e178d6db96a0",
+  "meta": {
+    "instanceId": "e6415f443d95b1efd268b5b14d67c6af8f4ff2dcefca777bd5413e4751110c2f"
+  },
+  "nodeGroups": [],
+  "id": "NCO46mJdKMpvsIBG",
+  "tags": []
 }
