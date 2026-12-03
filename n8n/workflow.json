@@ -1,0 +1,186 @@
+{
+  "name": "Security Investigation (local AI)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "n1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "d1", "name": "dataset", "value": "suspicious", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "n2",
+      "name": "Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/ingest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dataset: $json.dataset }) }}",
+        "options": { "timeout": 600000 }
+      },
+      "id": "n3",
+      "name": "Ingest (Zeek + Suricata)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/investigate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dataset: $('Input').first().json.dataset }) }}",
+        "options": { "timeout": 600000 }
+      },
+      "id": "n4",
+      "name": "Investigate (rules + ML + correlation)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const run = $input.first().json;\nconst picks = run.investigations.filter(i => i.needs_llm);\nif (picks.length === 0) {\n  return [{ json: { run_id: run.run_id, investigation_id: null, skip: true } }];\n}\nreturn picks.map(i => ({ json: { run_id: run.run_id, investigation_id: i.investigation_id, severity: i.severity, skip: false } }));"
+      },
+      "id": "n5",
+      "name": "Pick investigations for LLM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": "",
+              "operator": { "type": "boolean", "operation": "false", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "n6",
+      "name": "Needs LLM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/llm-request/{{ $json.investigation_id }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "n7",
+      "name": "Get evidence pack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": { "timeout": 1200000 }
+      },
+      "id": "n8",
+      "name": "Ask local LLM (Ollama)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $('Pick investigations for LLM').item.json.run_id }}/llm-result/{{ $('Pick investigations for LLM').item.json.investigation_id }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "n9",
+      "name": "Validate LLM answer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 180]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const runId = $('Investigate (rules + ML + correlation)').first().json.run_id;\nconst checked = $input.all()\n  .filter(i => i.json.validation)\n  .map(i => ({ id: i.json.investigation_id, passed: i.json.validation.passed, issues: i.json.validation.issues }));\nreturn [{ json: { run_id: runId, llm_checked: checked } }];"
+      },
+      "id": "n10",
+      "name": "Collect results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://host.docker.internal:8000/runs/{{ $json.run_id }}/report",
+        "options": { "timeout": 600000 }
+      },
+      "id": "n11",
+      "name": "Write report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2200, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const r = $input.first().json;\nconst sorted = [...r.investigations].sort((a, b) => b.severity_score - a.severity_score);\nconst top = sorted[0];\nreturn [{ json: {\n  run_id: r.run_id,\n  report_md: r.report_md,\n  report_json: r.report_json,\n  investigations: r.investigations.length,\n  highest: top ? `${top.investigation_id} ${top.severity.toUpperCase()} (${top.src_ip} -> ${top.dst_ip})` : null,\n  by_severity: sorted.map(i => `${i.investigation_id}: ${i.severity}`),\n  llm_validation: r.investigations\n    .filter(i => i.llm_validation_passed !== null && i.llm_validation_passed !== undefined)\n    .map(i => `${i.investigation_id}: ${i.llm_validation_passed ? 'PASSED' : 'FAILED'}`)\n} }];"
+      },
+      "id": "n12",
+      "name": "Investigation result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, 300]
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Input", "type": "main", "index": 0 }]] },
+    "Input": { "main": [[{ "node": "Ingest (Zeek + Suricata)", "type": "main", "index": 0 }]] },
+    "Ingest (Zeek + Suricata)": { "main": [[{ "node": "Investigate (rules + ML + correlation)", "type": "main", "index": 0 }]] },
+    "Investigate (rules + ML + correlation)": { "main": [[{ "node": "Pick investigations for LLM", "type": "main", "index": 0 }]] },
+    "Pick investigations for LLM": { "main": [[{ "node": "Needs LLM?", "type": "main", "index": 0 }]] },
+    "Needs LLM?": {
+      "main": [
+        [{ "node": "Get evidence pack", "type": "main", "index": 0 }],
+        [{ "node": "Collect results", "type": "main", "index": 0 }]
+      ]
+    },
+    "Get evidence pack": { "main": [[{ "node": "Ask local LLM (Ollama)", "type": "main", "index": 0 }]] },
+    "Ask local LLM (Ollama)": { "main": [[{ "node": "Validate LLM answer", "type": "main", "index": 0 }]] },
+    "Validate LLM answer": { "main": [[{ "node": "Collect results", "type": "main", "index": 0 }]] },
+    "Collect results": { "main": [[{ "node": "Write report", "type": "main", "index": 0 }]] },
+    "Write report": { "main": [[{ "node": "Investigation result", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

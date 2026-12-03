@@ -34,6 +34,7 @@ def run_suricata(dataset: str) -> dict:
         "-v", f"{config.ROOT / 'suricata-lib'}:/var/lib/suricata",
         "jasonish/suricata:latest",
         "-r", f"/data/samples/{dataset}.pcap", "-k", "none",
+        "--runmode", "single",   # one thread = same alerts + same line numbers every run
         "-l", f"/data/output/suricata/{dataset}",
         "--set", f"vars.address-groups.HOME_NET=[{','.join(config.HOME_NET)}]",
         "--set", "vars.address-groups.EXTERNAL_NET=any",
