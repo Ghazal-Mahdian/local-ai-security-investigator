@@ -48,6 +48,7 @@ def rule_steps(inv: dict) -> list:
     """Next steps from fixed rules (reliable, not AI-generated)."""
     steps, fs, types = [], inv["findings"], set(inv["event_types"])
     src, dst = inv["src_ip"], inv["dst_ip"]
+
     if "ssh_bruteforce" in types:
         steps.append(f"Review SSH/auth logs on {dst} for logins from {src} and what happened after them.")
         if any(f["metrics"].get("successful_sessions", 0) for f in fs if f["event_type"] == "ssh_bruteforce"):
@@ -55,20 +56,37 @@ def rule_steps(inv: dict) -> list:
                          "check for new SSH keys, cron jobs and new users.")
             steps.append(f"Block or isolate {src} until the activity is explained.")
         steps.append("Enforce key-based SSH login and rate limiting (for example fail2ban).")
+
     if "port_scan" in types:
         ports = sorted({p for f in fs if f["event_type"] == "port_scan"
                         for p in f["metrics"].get("open_ports_seen", [])})
         steps.append(f"Confirm the open ports found by the scan {ports} are expected, and limit who can reach them.")
+
     web = [f for f in fs if f["detector"] == "suricata" and f["metrics"].get("dst_port") in (80, 443, 8080)
            and any(not s.startswith("ET INFO") for s in f["metrics"]["signatures"])]
     if web:
         steps.append(f"Check the web server logs on {dst} for the same requests and confirm nothing "
                      "sensitive was returned (see HTTP status codes in section 6).")
+
+    # Slow scan: many ports, mostly failed, but the port-scan rule did not fire
+    c = inv["zeek_context"].get("conn_summary", {})
+    total = c.get("total_connections", 0)
+    failed = total - c.get("conn_states", {}).get("SF", 0)
+    if "port_scan" not in types and c.get("distinct_dst_ports", 0) >= 5 and total and failed / total >= 0.8:
+        steps.append(f"Possible slow port scan: {c['distinct_dst_ports']} ports probed from {src}, "
+                     f"{failed} of {total} connections failed. The port-scan rule did not fire (below its "
+                     "threshold); review the connections in section 9 and consider a longer detection window.")
+
     if types == {"anomaly"}:
         steps.append("Only the ML model flagged this. Compare the raw connections with the baseline "
                      "before escalating; it may be a false positive.")
+
     if not steps:
-        steps.append("No action needed beyond normal monitoring (informational only).")
+        if inv["severity"] == "informational":
+            steps.append("No action needed beyond normal monitoring (informational only).")
+        else:
+            steps.append("No rule-based playbook matches this pattern. Review the evidence in "
+                         "sections 4-6 and decide whether to escalate.")
     return steps
 
 
@@ -76,21 +94,24 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
     z = inv["zeek_context"]
     L = [f"## {inv['investigation_id']}: {inv['severity'].upper()} (score {inv['severity_score']})", ""]
 
-    # 1
+    # 1. Data source
     L += ["### 1. Data source and timestamps",
           f"- Input: `{src['file']}` (SHA-256 `{src['sha256']}`)",
           f"- Source -> target: `{inv['src_ip']}` -> `{inv['dst_ip']}`",
           f"- Activity window: {_t(inv['start'])} to {_t(inv['end'])}",
           f"- Zeek context window: {_t(z['window'][0])} to {_t(z['window'][1])}", ""]
-    # 2
+
+    # 2. Detection type
     L += ["### 2. Detection / event type",
           f"- Event types: {', '.join(inv['event_types'])}",
           f"- Detectors: {', '.join(inv['detectors'])}", ""]
-    # 3
+
+    # 3. Severity
     L += ["### 3. Severity and reason",
           f"**{inv['severity'].upper()}** (score {inv['severity_score']}, rule-based):"]
     L += _md_list(inv["severity_reasons"]) + [""]
-    # 4
+
+    # 4. Supporting evidence
     L += ["### 4. Supporting evidence",
           "| Finding | Detector | Type | Time (UTC) | Summary | Evidence (sample) |",
           "|---|---|---|---|---|---|"]
@@ -99,7 +120,8 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
         more = f["total_evidence"] - min(3, len(f["evidence"]))
         L.append(f"| {f['finding_id']} | {f['detector']} | {f['event_type']} | {_t(f['start'])[11:19]} "
                  f"| {f['summary']} | {ev} (+{more} more) |")
-    # 5
+
+    # 5. Anomaly result
     L += ["", "### 5. Anomaly-detection result"]
     ml = [f for f in inv["findings"] if f["event_type"] == "anomaly"]
     if not ml:
@@ -112,7 +134,8 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
         L += [f"  - {d}" for d in m["top_deviations"]]
     L.append("- *Meaning: the Isolation Forest was trained only on baseline traffic. A negative score means "
              "the window does not look like normal traffic. It shows how unusual, not how dangerous.*")
-    # 6
+
+    # 6. Zeek context
     L += ["", "### 6. Correlated Zeek information"]
     if "conn_summary" in z:
         c = z["conn_summary"]
@@ -136,7 +159,8 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
         L += [f"- `{e['id']}` -> uid `{e['linked_zeek_uid']}` -> "
               f"`{e.get('linked_zeek_http') or e.get('linked_zeek_ssh') or e.get('linked_zeek_conn')}`"
               for e in links]
-    # 7
+
+    # 7. LLM analysis
     L += ["", "### 7. Local AI analysis"]
     if not llm:
         L.append(f"- Not sent to the LLM (severity below `{config.LLM_MIN_SEVERITY}`).")
@@ -159,13 +183,15 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
         L += _md_list(v.get("issues"))
         L.append("- *Validation checks that cited IDs exist, key facts are mentioned and no unknown IPs "
                  "appear. It does not prove each citation supports its claim; a human should check.*")
-    # 8
+
+    # 8. Next steps
     L += ["", "### 8. Recommended next steps for a human analyst", "", "**From the rules:**"]
     L += _md_list(rule_steps(inv))
     if llm:
         L += ["", "**From the LLM (verify before acting):**"]
         L += _md_list(llm["analysis"].get("recommended_next_steps"))
-    # 9
+
+    # 9. Evidence appendix
     L += ["", "### 9. Evidence appendix (raw log lines)"]
     ids = []
     if llm:
@@ -176,7 +202,10 @@ def render_investigation(inv: dict, llm: dict, dataset: str, src: dict) -> list:
         ids += list(f["metrics"].get("open_port_evidence", {}).values())
     ids += [s["evidence"] for s in z.get("ssh_sessions", [])]
     for i in list(dict.fromkeys(ids))[:40]:
-        L += ["", f"`{i}`", "```json", raw_line(i, dataset)[:600], "```"]
+        line = raw_line(i, dataset)
+        if len(line) > 1500:
+            line = line[:1500] + " ...(truncated)"
+        L += ["", f"`{i}`", "```json", line, "```"]
     return L
 
 
@@ -221,11 +250,14 @@ if __name__ == "__main__":
     from .pipeline import build_investigations
     from .llm import analyze
 
-    ds = sys.argv[1] if len(sys.argv) > 1 else "suspicious"
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    ds = args[0] if args else "suspicious"
+    use_llm = "--no-llm" not in sys.argv
+
     invs, meta = build_investigations(ds)
     llm_results = {}
     for inv in invs:
-        if should_analyze(inv):
+        if use_llm and should_analyze(inv):
             print(f"LLM analyzing {inv['investigation_id']} [{inv['severity']}] ... (several minutes)")
             llm_results[inv["investigation_id"]] = analyze(inv)
     md, js = write_report(invs, llm_results, meta)
