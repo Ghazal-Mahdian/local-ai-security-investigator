@@ -1,7 +1,7 @@
 case_id,pcap,label,event_type,start_utc,end_utc,src_ip,dst_ip,dst_port,expected_ids,expected_ml,zeek_evidence,notes
 B1,benign.pcap,benign,web_browsing,2026-11-26T06:27:57Z,2026-11-26T06:30:38Z,172.28.0.100,172.28.0.10,80,no_alert,normal,conn.log;http.log,60 normal GET requests with random pauses
 B2,benign.pcap,benign,ssh_login,2026-11-26T23:58:30Z,2026-11-26T23:59:12Z,172.28.0.100,172.28.0.20,2222,no_alert,normal,conn.log;ssh.log,single successful admin login
-B3,suspicious.pcap,benign,background_browsing,2026-11-27T00:13:00Z,2026-11-27T00:17:45Z,172.28.0.100,172.28.0.10,80,no_alert,normal,conn.log;http.log,noise mixed with attacks - end confirmed from Zeek http.log
+B3,suspicious.pcap,benign,background_browsing,2026-11-27T00:12:39Z,2026-11-27T00:17:45Z,172.28.0.100,172.28.0.10,80,no_alert,normal,conn.log;http.log,noise mixed with attacks - start and end confirmed from Zeek http.log (event log said 00:13:00)
 A1,suspicious.pcap,malicious,portscan_fast,2026-11-27T00:14:29Z,2026-11-27T00:14:30Z,172.28.0.100,172.28.0.10;172.28.0.20,1-3000,alert,anomaly,conn.log (many REJ/S0 states),nmap SYN scan T4 on 2 hosts
 A2,suspicious.pcap,malicious,ssh_bruteforce,2026-11-27T00:16:09Z,2026-11-27T00:16:42Z,172.28.0.100,172.28.0.20,2222,alert,anomaly,conn.log;ssh.log,hydra 30 passwords - last one succeeded (possible compromise)
 A3,suspicious.pcap,malicious,web_probe,2026-11-27T00:22:50Z,2026-11-27T00:22:50Z,172.28.0.100,172.28.0.10,80,alert,uncertain,http.log (404s + sqlmap user agent),admin paths + path traversal + SQLi string - low volume so ML may not flag
